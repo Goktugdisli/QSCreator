@@ -1,6 +1,6 @@
-# QS Creator
+# QS Creator (QuickSettings Tile Creator)
 
-A lightweight (~140 KB) Android app for creating and customizing **Quick Settings tiles** backed by root (`su`) or unprivileged shell (`sh`) scripts.
+A lightweight Android app for creating and customizing **Quick Settings tiles** backed by root (`su`) or unprivileged shell (`sh`) scripts.
 
 ## Features
 
@@ -9,14 +9,6 @@ A lightweight (~140 KB) Android app for creating and customizing **Quick Setting
   - **Toggle (`ON` / `OFF`):** Separate `ON`, `OFF`, and optional `State Check` scripts.
   - **One-Shot (`Action`):** Executes a single script on tap.
   - **Cycle (`2–5 Steps`):** Cycles through multiple scripted states.
-- **Low-RAM & Fast Execution Architecture:**
-  - **Zero external UI/AndroidX dependencies:** Pure Android platform `Activity`, `Toolbar`, `ScrollView`, `Theme.DeviceDefault`, and `android.util.AtomicFile`.
-  - **Two-process split (`:ui` vs background QS):** UI allocations stay isolated in `:ui`; the background `TileService` process stays around ~6 MB PSS with `0 KB` GL/Graphics memory.
-  - **Warm `su` shell with 45s idle auto-close:** Pre-warms when you pull down Quick Settings (`onStartListening`) and closes automatically when idle or on `onTrimMemory`.
-- **Editor & Management Tools:**
-  - Live QS tile preview, 10 vector icons, collapsible Advanced Options (`su`/`sh`, require unlock, timeout), in-app script test console, and JSON export/import.
-  - **Android 13+ One-Tap Pinning:** Uses `StatusBarManager.requestAddTileService` (**Pin QS**).
-  - **Long-Press Editing:** Long-pressing any QS Creator tile in Quick Settings opens that slot's editor directly (`QS_TILE_PREFERENCES`).
 
 ## Requirements
 
