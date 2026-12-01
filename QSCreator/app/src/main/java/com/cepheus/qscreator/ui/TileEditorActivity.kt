@@ -1,4 +1,4 @@
-package io.antigravity.qscreator.ui
+package com.cepheus.qscreator.ui
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -17,15 +17,15 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import io.antigravity.qscreator.QSCreatorApp
-import io.antigravity.qscreator.R
-import io.antigravity.qscreator.databinding.ActivityTileEditorBinding
-import io.antigravity.qscreator.databinding.ItemCycleStepBinding
-import io.antigravity.qscreator.model.CycleStep
-import io.antigravity.qscreator.model.TileConfig
-import io.antigravity.qscreator.model.TileIcons
-import io.antigravity.qscreator.model.TileMode
-import io.antigravity.qscreator.model.TilePresets
+import com.cepheus.qscreator.QSCreatorApp
+import com.cepheus.qscreator.R
+import com.cepheus.qscreator.databinding.ActivityTileEditorBinding
+import com.cepheus.qscreator.databinding.ItemCycleStepBinding
+import com.cepheus.qscreator.model.CycleStep
+import com.cepheus.qscreator.model.TileConfig
+import com.cepheus.qscreator.model.TileIcons
+import com.cepheus.qscreator.model.TileMode
+import com.cepheus.qscreator.model.TilePresets
 
 class TileEditorActivity : Activity() {
 

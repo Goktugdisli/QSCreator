@@ -1,2 +1,2 @@
--keep class io.antigravity.qscreator.qs.** { *; }
+-keep class com.cepheus.qscreator.qs.** { *; }
 -keepattributes SourceFile,LineNumberTable

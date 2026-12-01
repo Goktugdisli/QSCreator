@@ -1,4 +1,4 @@
-package io.antigravity.qscreator.qs
+package com.cepheus.qscreator.qs
 
 class TileSlot01Service : BaseScriptTileService() { override val slotId = 1 }
 class TileSlot02Service : BaseScriptTileService() { override val slotId = 2 }

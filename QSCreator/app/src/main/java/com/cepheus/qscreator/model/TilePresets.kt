@@ -1,4 +1,4 @@
-package io.antigravity.qscreator.model
+package com.cepheus.qscreator.model
 
 /**
  * Reusable preset templates for quick tile creation.

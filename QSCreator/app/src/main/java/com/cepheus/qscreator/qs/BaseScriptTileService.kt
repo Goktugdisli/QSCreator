@@ -1,13 +1,13 @@
-package io.antigravity.qscreator.qs
+package com.cepheus.qscreator.qs
 
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import io.antigravity.qscreator.QSCreatorApp
-import io.antigravity.qscreator.model.TileConfig
-import io.antigravity.qscreator.model.TileIcons
-import io.antigravity.qscreator.model.TileMode
+import com.cepheus.qscreator.QSCreatorApp
+import com.cepheus.qscreator.model.TileConfig
+import com.cepheus.qscreator.model.TileIcons
+import com.cepheus.qscreator.model.TileMode
 
 /**
  * Shared Quick Settings TileService base for all manifest tile slots (01..12).

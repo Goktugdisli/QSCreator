@@ -1,4 +1,4 @@
-package io.antigravity.qscreator.ui
+package com.cepheus.qscreator.ui
 
 import android.app.Activity
 import android.content.Context

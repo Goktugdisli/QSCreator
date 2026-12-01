@@ -1,4 +1,4 @@
-package io.antigravity.qscreator.data
+package com.cepheus.qscreator.data
 
 import android.content.ComponentName
 import android.content.Context
@@ -8,9 +8,9 @@ import android.os.Handler
 import android.os.Looper
 import android.service.quicksettings.TileService
 import android.util.AtomicFile
-import io.antigravity.qscreator.model.TileConfig
-import io.antigravity.qscreator.model.TilePresets
-import io.antigravity.qscreator.model.TileRunLog
+import com.cepheus.qscreator.model.TileConfig
+import com.cepheus.qscreator.model.TilePresets
+import com.cepheus.qscreator.model.TileRunLog
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -26,7 +26,7 @@ class TileRepository(private val appContext: Context) {
 
     companion object {
         const val MAX_SLOTS = 12
-        const val ACTION_TILES_CHANGED = "io.antigravity.qscreator.ACTION_TILES_CHANGED"
+        const val ACTION_TILES_CHANGED = "com.cepheus.qscreator.ACTION_TILES_CHANGED"
         private const val LEGACY_PREFS_NAME = "qscreator_prefs"
         private const val LEGACY_KEY_TILES_JSON = "tiles_json_v1"
         private const val LEGACY_KEY_INITIALIZED = "initialized_v1"
@@ -349,7 +349,7 @@ class TileRepository(private val appContext: Context) {
 
     fun componentNameForSlot(context: Context, slotId: Int): ComponentName {
         val formatted = String.format(java.util.Locale.US, "%02d", slotId.coerceIn(1, MAX_SLOTS))
-        return ComponentName(context, "io.antigravity.qscreator.qs.TileSlot${formatted}Service")
+        return ComponentName(context, "com.cepheus.qscreator.qs.TileSlot${formatted}Service")
     }
 
     fun slotIdFromComponent(componentName: ComponentName?): Int? {

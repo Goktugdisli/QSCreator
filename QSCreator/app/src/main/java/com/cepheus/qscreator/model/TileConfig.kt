@@ -1,4 +1,4 @@
-package io.antigravity.qscreator.model
+package com.cepheus.qscreator.model
 
 import org.json.JSONArray
 import org.json.JSONObject

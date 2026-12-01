@@ -1,8 +1,8 @@
-package io.antigravity.qscreator
+package com.cepheus.qscreator
 
 import android.app.Application
-import io.antigravity.qscreator.data.TileRepository
-import io.antigravity.qscreator.exec.ShellRunner
+import com.cepheus.qscreator.data.TileRepository
+import com.cepheus.qscreator.exec.ShellRunner
 
 class QSCreatorApp : Application() {
 

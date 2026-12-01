@@ -1,13 +1,13 @@
-package io.antigravity.qscreator.ui
+package com.cepheus.qscreator.ui
 
 import android.app.Activity
 import android.app.StatusBarManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.widget.Toast
-import io.antigravity.qscreator.QSCreatorApp
-import io.antigravity.qscreator.model.TileConfig
-import io.antigravity.qscreator.model.TileIcons
+import com.cepheus.qscreator.QSCreatorApp
+import com.cepheus.qscreator.model.TileConfig
+import com.cepheus.qscreator.model.TileIcons
 
 /**
  * Shared helper for requesting SystemUI to pin a configured tile slot to Quick Settings.

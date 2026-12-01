@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "io.antigravity.qscreator"
+    namespace = "com.cepheus.qscreator"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.antigravity.qscreator"
+        applicationId = "com.cepheus.qscreator"
         minSdk = 29
         targetSdk = 35
         versionCode = 10

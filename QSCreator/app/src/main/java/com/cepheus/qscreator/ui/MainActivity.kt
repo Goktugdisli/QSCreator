@@ -1,4 +1,4 @@
-package io.antigravity.qscreator.ui
+package com.cepheus.qscreator.ui
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -17,15 +17,15 @@ import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
-import io.antigravity.qscreator.QSCreatorApp
-import io.antigravity.qscreator.R
-import io.antigravity.qscreator.data.TileRepository
-import io.antigravity.qscreator.databinding.ActivityMainBinding
-import io.antigravity.qscreator.databinding.ItemTileCardBinding
-import io.antigravity.qscreator.model.TileConfig
-import io.antigravity.qscreator.model.TileIcons
-import io.antigravity.qscreator.model.TileMode
-import io.antigravity.qscreator.model.TileRunLog
+import com.cepheus.qscreator.QSCreatorApp
+import com.cepheus.qscreator.R
+import com.cepheus.qscreator.data.TileRepository
+import com.cepheus.qscreator.databinding.ActivityMainBinding
+import com.cepheus.qscreator.databinding.ItemTileCardBinding
+import com.cepheus.qscreator.model.TileConfig
+import com.cepheus.qscreator.model.TileIcons
+import com.cepheus.qscreator.model.TileMode
+import com.cepheus.qscreator.model.TileRunLog
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

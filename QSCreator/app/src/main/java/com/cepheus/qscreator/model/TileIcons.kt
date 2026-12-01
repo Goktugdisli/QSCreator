@@ -1,6 +1,6 @@
-package io.antigravity.qscreator.model
+package com.cepheus.qscreator.model
 
-import io.antigravity.qscreator.R
+import com.cepheus.qscreator.R
 
 /**
  * Registry of built-in Quick Settings vector icons available per tile slot.
