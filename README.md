@@ -1,15 +1,15 @@
 <h1><img src="assets/icon.svg" width="36" align="absmiddle" alt="QS Creator" /> QS Creator (QuickSettings Tile Creator)</h1>
 
-A lightweight Android app for creating and customizing **Quick Settings tiles** backed by root (`su`) or unprivileged shell (`sh`) scripts.
+A lightweight Android app for creating and customizing **Quick Settings tiles** backed by root (`su`) or unprivileged shell (`sh`) scripts, so it is basicly a script editor.
 Made for personal usage in search of something more efficient using an llm.
 
 ## Features
 
 - **12 Reusable Tile Slots**
 - **3 Tile Modes:**
-  - **Toggle (`ON` / `OFF`):** ADB over Wi-Fi, Private DNS, Display Resolution / DPI, System Services.
+  - **Toggle (`ON` / `OFF`):** ADB over Wi-Fi, Private DNS, Display Resolution / DPI or Just a Light Toggle in Home Automation.
   - **One-Shot (`Action`):** Clear Caches, Restart SystemUI, Reset Display, Run Maintenance Scripts.
-  - **Cycle (`2–5 Steps`):** Refresh Rate (`60 / 90 / 120 / 144 Hz`), CPU / Performance Profiles, Brightness Presets.
+  - **Cycle (`2–5 Steps`):** Refresh Rate Cycle, CPU / Performance Profiles.
 
 ## Requirements
 
