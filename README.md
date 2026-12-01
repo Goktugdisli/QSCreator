@@ -7,9 +7,9 @@ Made for personal usage in search of something more efficient using an llm.
 
 - **12 Reusable Tile Slots**
 - **3 Tile Modes:**
-  - **Toggle (`ON` / `OFF`):** Separate `ON`, `OFF`, and optional `State Check` scripts.
-  - **One-Shot (`Action`):** Executes a single script on tap.
-  - **Cycle (`2–5 Steps`):** Cycles through multiple scripted states.
+  - **Toggle (`ON` / `OFF`):** ADB over Wi-Fi, Private DNS, Display Resolution / DPI, System Services.
+  - **One-Shot (`Action`):** Clear Caches, Restart SystemUI, Reset Display, Run Maintenance Scripts.
+  - **Cycle (`2–5 Steps`):** Refresh Rate (`60 / 90 / 120 / 144 Hz`), CPU / Performance Profiles, Brightness Presets.
 
 ## Requirements
 
