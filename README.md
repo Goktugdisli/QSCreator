@@ -1,6 +1,7 @@
 <h1><img src="assets/icon.svg" width="36" align="absmiddle" alt="QS Creator" /> QS Creator (QuickSettings Tile Creator)</h1>
 
 A lightweight Android app for creating and customizing **Quick Settings tiles** backed by root (`su`) or unprivileged shell (`sh`) scripts.
+Made for personal usage in search of something more efficient using an llm.
 
 ## Features
 
