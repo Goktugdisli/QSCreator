@@ -12,7 +12,7 @@ A lightweight Android app for creating and customizing **Quick Settings tiles** 
 
 ## Requirements
 
-- **Android 10+** (`minSdk = 29`, `targetSdk = 35`)
+- **Android 10+**
 - **Root (`su`)** via Magisk, KernelSU, KernelSU Next, or APatch *(only needed for root-enabled tiles; non-root `sh` tiles work without root)*
 
 ## Quick Start
