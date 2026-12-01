@@ -72,9 +72,7 @@ data class TileConfig(
     val checkScript: String = "",
     val cycleSteps: List<CycleStep> = emptyList(),
     val lastStateActive: Boolean = false,
-    val lastCycleIndex: Int = 0,
-    val savedPrevDensity: String? = null,
-    val savedPrevSize: String? = null
+    val lastCycleIndex: Int = 0
 ) {
     fun toJson(): JSONObject {
         val stepsArr = JSONArray()
@@ -96,8 +94,6 @@ data class TileConfig(
             put("cycleSteps", stepsArr)
             put("lastStateActive", lastStateActive)
             put("lastCycleIndex", lastCycleIndex)
-            if (savedPrevDensity != null) put("savedPrevDensity", savedPrevDensity)
-            if (savedPrevSize != null) put("savedPrevSize", savedPrevSize)
         }
     }
 
@@ -128,9 +124,7 @@ data class TileConfig(
                 checkScript = obj.optString("checkScript", ""),
                 cycleSteps = steps,
                 lastStateActive = obj.optBoolean("lastStateActive", false),
-                lastCycleIndex = obj.optInt("lastCycleIndex", 0),
-                savedPrevDensity = obj.optString("savedPrevDensity", "").ifBlank { null },
-                savedPrevSize = obj.optString("savedPrevSize", "").ifBlank { null }
+                lastCycleIndex = obj.optInt("lastCycleIndex", 0)
             )
         }
     }

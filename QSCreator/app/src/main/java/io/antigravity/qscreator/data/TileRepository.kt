@@ -72,7 +72,6 @@ class TileRepository(private val appContext: Context) {
             slots.clear()
             if (tilesFile.exists()) {
                 if (readTilesFromFileLocked()) {
-                    migrateLegacyCheckScriptsLocked()
                     return
                 }
             }
@@ -83,7 +82,6 @@ class TileRepository(private val appContext: Context) {
                 val raw = legacyPrefs.getString(LEGACY_KEY_TILES_JSON, null)
                 if (!raw.isNullOrBlank() && parseLegacyPrefsJsonLocked(raw)) {
                     ensureAllSlotsPresentLocked()
-                    migrateLegacyCheckScriptsLocked()
                     persistTilesLocked()
                     if (runLogs.isNotEmpty()) {
                         persistLogsLocked()
@@ -169,27 +167,6 @@ class TileRepository(private val appContext: Context) {
             if (!slots.containsKey(id)) {
                 slots[id] = TileConfig(slotId = id, enabled = false)
             }
-        }
-    }
-
-    private fun migrateLegacyCheckScriptsLocked() {
-        var changed = false
-        for (id in 1..MAX_SLOTS) {
-            val cfg = slots[id] ?: continue
-            val updatedCheck = when (cfg.checkScript.trim()) {
-                "wm size | grep -qE \"Override size: (1440x2560|2560x1440)\"" ->
-                    "@display_size:1440x2560|2560x1440"
-                "wm size | grep -qE \"Override size: (1620x2880|2880x1620)\"" ->
-                    "@display_size:1620x2880|2880x1620"
-                else -> null
-            }
-            if (updatedCheck != null) {
-                slots[id] = cfg.copy(checkScript = updatedCheck)
-                changed = true
-            }
-        }
-        if (changed) {
-            persistTilesLocked()
         }
     }
 

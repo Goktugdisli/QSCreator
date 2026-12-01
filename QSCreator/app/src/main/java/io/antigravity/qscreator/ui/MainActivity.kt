@@ -101,7 +101,6 @@ class MainActivity : Activity() {
         UiThemeHelper.tintToolbar(binding.toolbar, palette)
         binding.toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                R.id.action_emergency_reset -> showEmergencyResetDialog()
                 R.id.action_export_json -> exportJson()
                 R.id.action_import_json -> showImportJsonDialog()
                 else -> return@setOnMenuItemClickListener false
@@ -115,7 +114,6 @@ class MainActivity : Activity() {
         val logs = app.repository.getAllRunLogs()
         renderTileCards(enabled, logs)
         binding.tvEmptyState.visibility = if (enabled.isEmpty()) View.VISIBLE else View.GONE
-        binding.tvDisplaySummary.text = app.shellRunner.readCurrentDisplaySummary()
     }
 
     private fun renderTileCards(tiles: List<TileConfig>, logs: Map<Int, TileRunLog>) {
@@ -293,28 +291,6 @@ class MainActivity : Activity() {
             return
         }
         startActivity(TileEditorActivity.intentForCreate(this, nextSlot))
-    }
-
-    private fun showEmergencyResetDialog() {
-        val savedPrev = app.repository.getAllSlots().firstOrNull { it.savedPrevDensity != null }?.savedPrevDensity
-        val options = if (savedPrev != null) {
-            arrayOf("Reset Size + Restore $savedPrev DPI", "Reset Size & Density (Native)")
-        } else {
-            arrayOf("Reset Size & Density (Native)")
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Emergency Display Reset")
-            .setItems(options) { _, which ->
-                val targetDensity = if (savedPrev != null && which == 0) savedPrev else "reset"
-                app.shellRunner.runEmergencyReset(targetDensity) { res ->
-                    val msg = if (res.exitCode == 0) "Display reset complete" else "Failed: ${res.output}"
-                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-                    syncLiveToggleStates()
-                    refreshUi()
-                }
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 
     private fun exportJson() {

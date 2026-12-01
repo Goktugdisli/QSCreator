@@ -4,7 +4,6 @@ import android.content.ComponentCallbacks2
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.util.Base64
 import android.widget.Toast
 import io.antigravity.qscreator.data.TileRepository
@@ -25,9 +24,9 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Executes QS tile scripts using bounded, core-timing-out thread pools, an idle-closed
+ * Executes QS tile scripts using bounded, core-timing-out thread pools and an idle-closed
  * warm `su` shell session (zero su-fork overhead on tile taps, auto-reclaimed on idle
- * or memory pressure), and <1ms in-process Settings checks.
+ * or memory pressure).
  */
 class ShellRunner(
     private val appContext: Context,
@@ -55,8 +54,6 @@ class ShellRunner(
     }
 
     companion object {
-        private const val PREFIX_DISPLAY_SIZE = "@display_size:"
-        private const val PREFIX_DISPLAY_DENSITY = "@display_density:"
         private const val SU_IDLE_TIMEOUT_MS = 45_000L
     }
 
@@ -131,46 +128,7 @@ class ShellRunner(
         }
     }
 
-    fun readCurrentDisplaySummary(): String {
-        val forcedSize = Settings.Global.getString(appContext.contentResolver, "display_size_forced")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?.replace(',', 'x')
-            ?: "Native"
-        val forcedDensity = Settings.Secure.getString(appContext.contentResolver, "display_density_forced")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?: "Physical"
-        return "Size: $forcedSize • DPI: $forcedDensity"
-    }
-
-    fun captureDensityToken(): String {
-        return Settings.Secure.getString(appContext.contentResolver, "display_density_forced")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?: "reset"
-    }
-
-    fun captureSizeToken(): String {
-        return Settings.Global.getString(appContext.contentResolver, "display_size_forced")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?.replace(',', 'x')
-            ?: "reset"
-    }
-
     fun queryLiveToggleActive(tile: TileConfig, onResult: (Boolean) -> Unit) {
-        val check = tile.checkScript.trim()
-        if (check.startsWith(PREFIX_DISPLAY_SIZE) || check.startsWith(PREFIX_DISPLAY_DENSITY)) {
-            val active = evaluateInternalCheck(check).exitCode == 0
-            if (active != tile.lastStateActive) {
-                repository.updateRuntimeState(tile.slotId, refreshSystemUi = false) {
-                    it.copy(lastStateActive = active)
-                }
-            }
-            onResult(active)
-            return
-        }
         workerExecutor.execute {
             val active = computeToggleActiveSync(tile)
             if (active != tile.lastStateActive) {
@@ -231,47 +189,8 @@ class ShellRunner(
         onDone: (ExecResult) -> Unit
     ) {
         workerExecutor.execute {
-            val trimmed = script.trim()
-            if (trimmed.startsWith(PREFIX_DISPLAY_SIZE) || trimmed.startsWith(PREFIX_DISPLAY_DENSITY)) {
-                val res = evaluateInternalCheck(trimmed)
-                recordRunLog(tile.slotId, actionName, res)
-                mainHandler.post { onDone(res) }
-                return@execute
-            }
-
-            val isTestOn = actionName == "TEST ON"
-            val isTestOff = actionName == "TEST OFF"
-            val latestSaved = repository.getSlot(tile.slotId)
-            var prevDensity = latestSaved.savedPrevDensity ?: tile.savedPrevDensity
-            var prevSize = latestSaved.savedPrevSize ?: tile.savedPrevSize
-
-            if (isTestOn && prevDensity == null) {
-                prevDensity = captureDensityToken()
-                prevSize = captureSizeToken()
-                repository.updateRuntimeState(tile.slotId, refreshSystemUi = false) {
-                    it.copy(savedPrevDensity = prevDensity, savedPrevSize = prevSize)
-                }
-            }
-
-            val effDensity = prevDensity ?: captureDensityToken()
-            val effSize = prevSize ?: captureSizeToken()
-            val res = runTileScriptSync(tile, script, effDensity, effSize)
-
-            if (isTestOff && res.exitCode == 0) {
-                repository.updateRuntimeState(tile.slotId, refreshSystemUi = false) {
-                    it.copy(savedPrevDensity = null, savedPrevSize = null)
-                }
-            }
+            val res = runTileScriptSync(tile, script)
             recordRunLog(tile.slotId, actionName, res)
-            mainHandler.post { onDone(res) }
-        }
-    }
-
-    fun runEmergencyReset(restoreDensity: String?, onDone: (ExecResult) -> Unit) {
-        val densityArg = restoreDensity?.takeIf { it.isNotBlank() } ?: "reset"
-        val cmd = "cmd window size reset && cmd window density $densityArg"
-        runCommandAsync(cmd, useRoot = true, timeoutSeconds = 10) { res ->
-            repository.getEnabledSlots().forEach { repository.requestTileRefresh(it.slotId) }
             mainHandler.post { onDone(res) }
         }
     }
@@ -290,14 +209,7 @@ class ShellRunner(
     private fun runToggleStep(tile: TileConfig): ExecResult {
         val currentlyActive = computeToggleActiveSync(tile)
         return if (!currentlyActive) {
-            val capturedDensity = tile.savedPrevDensity ?: captureDensityToken()
-            val capturedSize = tile.savedPrevSize ?: captureSizeToken()
-            if (tile.savedPrevDensity == null) {
-                repository.updateRuntimeState(tile.slotId, refreshSystemUi = false) {
-                    it.copy(savedPrevDensity = capturedDensity, savedPrevSize = capturedSize)
-                }
-            }
-            val res = runTileScriptSync(tile, tile.onScript, capturedDensity, capturedSize)
+            val res = runTileScriptSync(tile, tile.onScript)
             val newActive = if (tile.checkScript.isNotBlank()) {
                 computeToggleActiveSync(tile)
             } else {
@@ -309,20 +221,14 @@ class ShellRunner(
             recordRunLog(tile.slotId, "ON", res)
             res
         } else {
-            val prevDensity = tile.savedPrevDensity ?: "reset"
-            val prevSize = tile.savedPrevSize ?: "reset"
-            val res = runTileScriptSync(tile, tile.offScript, prevDensity, prevSize)
+            val res = runTileScriptSync(tile, tile.offScript)
             val newActive = if (tile.checkScript.isNotBlank()) {
                 computeToggleActiveSync(tile)
             } else {
                 res.exitCode != 0
             }
             repository.updateRuntimeState(tile.slotId, refreshSystemUi = false) {
-                it.copy(
-                    lastStateActive = newActive,
-                    savedPrevDensity = if (res.exitCode == 0) null else it.savedPrevDensity,
-                    savedPrevSize = if (res.exitCode == 0) null else it.savedPrevSize
-                )
+                it.copy(lastStateActive = newActive)
             }
             recordRunLog(tile.slotId, "OFF", res)
             res
@@ -330,9 +236,7 @@ class ShellRunner(
     }
 
     private fun runActionStep(tile: TileConfig): ExecResult {
-        val prevDensity = captureDensityToken()
-        val prevSize = captureSizeToken()
-        val res = runTileScriptSync(tile, tile.onScript, prevDensity, prevSize)
+        val res = runTileScriptSync(tile, tile.onScript)
         recordRunLog(tile.slotId, "ACTION", res)
         return res
     }
@@ -345,9 +249,7 @@ class ShellRunner(
         val currentIdx = computeCycleIndexSync(tile)
         val nextIdx = (currentIdx + 1) % steps.size
         val step = steps[nextIdx]
-        val prevDensity = captureDensityToken()
-        val prevSize = captureSizeToken()
-        val res = runTileScriptSync(tile, step.script, prevDensity, prevSize)
+        val res = runTileScriptSync(tile, step.script)
         repository.updateRuntimeState(tile.slotId, refreshSystemUi = false) {
             it.copy(lastCycleIndex = if (res.exitCode == 0) nextIdx else currentIdx)
         }
@@ -358,9 +260,6 @@ class ShellRunner(
     private fun computeToggleActiveSync(tile: TileConfig): Boolean {
         val check = tile.checkScript.trim()
         if (check.isEmpty()) return tile.lastStateActive
-        if (check.startsWith(PREFIX_DISPLAY_SIZE) || check.startsWith(PREFIX_DISPLAY_DENSITY)) {
-            return evaluateInternalCheck(check).exitCode == 0
-        }
         val res = executeShellSync(check, useRoot = tile.useRoot, timeoutSeconds = 3)
         return res.exitCode == 0
     }
@@ -371,43 +270,11 @@ class ShellRunner(
         for (i in steps.indices) {
             val check = steps[i].checkScript.trim()
             if (check.isNotEmpty()) {
-                val exit = if (check.startsWith(PREFIX_DISPLAY_SIZE) || check.startsWith(PREFIX_DISPLAY_DENSITY)) {
-                    evaluateInternalCheck(check).exitCode
-                } else {
-                    executeShellSync(check, useRoot = tile.useRoot, timeoutSeconds = 2).exitCode
-                }
+                val exit = executeShellSync(check, useRoot = tile.useRoot, timeoutSeconds = 2).exitCode
                 if (exit == 0) return i
             }
         }
         return tile.lastCycleIndex.coerceIn(0, steps.lastIndex)
-    }
-
-    private fun evaluateInternalCheck(token: String): ExecResult {
-        val start = System.currentTimeMillis()
-        return if (token.startsWith(PREFIX_DISPLAY_SIZE)) {
-            val targets = token.removePrefix(PREFIX_DISPLAY_SIZE)
-                .split('|')
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-            val current = Settings.Global.getString(appContext.contentResolver, "display_size_forced")
-                ?.trim()
-                ?.replace(',', 'x')
-                .orEmpty()
-            val matched = current.isNotEmpty() && targets.any { it.equals(current, ignoreCase = true) }
-            val msg = "Fast size check: current=${current.ifEmpty { "Native" }} -> ${if (matched) "ACTIVE" else "INACTIVE"}"
-            ExecResult(if (matched) 0 else 1, msg, System.currentTimeMillis() - start)
-        } else {
-            val targets = token.removePrefix(PREFIX_DISPLAY_DENSITY)
-                .split('|')
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-            val current = Settings.Secure.getString(appContext.contentResolver, "display_density_forced")
-                ?.trim()
-                .orEmpty()
-            val matched = current.isNotEmpty() && targets.any { it.equals(current, ignoreCase = true) }
-            val msg = "Fast density check: current=${current.ifEmpty { "Physical" }} -> ${if (matched) "ACTIVE" else "INACTIVE"}"
-            ExecResult(if (matched) 0 else 1, msg, System.currentTimeMillis() - start)
-        }
     }
 
     private fun recordRunLog(slotId: Int, action: String, res: ExecResult) {
@@ -417,12 +284,7 @@ class ShellRunner(
         )
     }
 
-    private fun runTileScriptSync(
-        tile: TileConfig,
-        script: String,
-        prevDensity: String,
-        prevSize: String
-    ): ExecResult {
+    private fun runTileScriptSync(tile: TileConfig, script: String): ExecResult {
         val trimmed = script.trim()
         if (trimmed.isEmpty()) {
             return ExecResult(0, "(empty script)", 0L)
@@ -430,8 +292,6 @@ class ShellRunner(
         val fullScript = buildString {
             append("export SLOT_ID=").append(tile.slotId).append('\n')
             append("export TILE_LABEL=").append(shellQuote(tile.label)).append('\n')
-            append("export PREV_DENSITY=").append(shellQuote(prevDensity)).append('\n')
-            append("export PREV_SIZE=").append(shellQuote(prevSize)).append('\n')
             append(trimmed)
         }
         return executeShellSync(fullScript, tile.useRoot, tile.timeoutSeconds)

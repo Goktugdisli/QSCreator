@@ -4,7 +4,6 @@
     <string name="root_checking">Checking root...</string>
     <string name="root_ready">Root Ready (su)</string>
     <string name="root_missing">Tap to Grant Root</string>
-    <string name="emergency_reset_display">Reset Display (Native)</string>
     <string name="export_json">Export JSON</string>
     <string name="import_json">Import JSON</string>
 </resources>

@@ -31,21 +31,6 @@ object TilePresets {
             }
         ),
         Preset(
-            id = "display_reset",
-            title = "Display Size & DPI Reset (One-Shot)",
-            description = "Resets forced display size and density overrides back to native.",
-            applyTo = { current ->
-                current.copy(
-                    label = "Reset Display",
-                    subtitleOff = "Restore native size & DPI",
-                    iconKey = "display",
-                    mode = TileMode.ACTION,
-                    useRoot = true,
-                    onScript = "cmd window size reset && cmd window density reset"
-                )
-            }
-        ),
-        Preset(
             id = "blank",
             title = "Blank Custom Root Script",
             description = "Start empty with custom ON/OFF, One-Shot, or Cycle scripts.",
