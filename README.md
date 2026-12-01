@@ -5,7 +5,7 @@ Made for personal usage in search of something more efficient using an llm.
 
 ## Features
 
-- **12 Reusable Tile Slots (`TileSlot01Service` – `TileSlot12Service`):** Only enabled slots appear in the Android Quick Settings edit drawer.
+- **12 Reusable Tile Slots.
 - **3 Tile Modes:**
   - **Toggle (`ON` / `OFF`):** Separate `ON`, `OFF`, and optional `State Check` scripts.
   - **One-Shot (`Action`):** Executes a single script on tap.
