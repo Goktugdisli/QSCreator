@@ -1,0 +1,2 @@
+-keep class io.antigravity.qscreator.qs.** { *; }
+-keepattributes SourceFile,LineNumberTable

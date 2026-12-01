@@ -1,0 +1,17 @@
+# Build outputs & local environment
+out/
+*.apk
+*.aab
+*.ap_
+local.properties
+.gradle/
+build/
+*/build/
+captures/
+
+# IDE & OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+task_log.txt

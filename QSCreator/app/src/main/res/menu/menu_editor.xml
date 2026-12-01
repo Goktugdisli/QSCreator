@@ -1,0 +1,20 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_load_preset"
+        android:showAsAction="never"
+        android:title="Load Preset" />
+    <item
+        android:id="@+id/action_pin_qs"
+        android:icon="@drawable/ic_pin"
+        android:showAsAction="ifRoom"
+        android:title="Add to QS" />
+    <item
+        android:id="@+id/action_save"
+        android:icon="@drawable/ic_check"
+        android:showAsAction="always"
+        android:title="Save" />
+    <item
+        android:id="@+id/action_delete_slot"
+        android:showAsAction="never"
+        android:title="Delete / Disable Slot" />
+</menu>
