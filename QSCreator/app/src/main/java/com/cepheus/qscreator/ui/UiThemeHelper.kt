@@ -4,12 +4,16 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsAnimation
 import android.widget.Button
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toolbar
 
 /**
@@ -92,11 +96,21 @@ object UiThemeHelper {
     }
 
     fun applyEdgeToEdgeInsets(activity: Activity, topBar: View, scrollTarget: View) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.window.setDecorFitsSystemWindows(false)
+        }
+
+        val container = (scrollTarget.parent as? View) ?: activity.findViewById(android.R.id.content)
+        val baseTop = topBar.paddingTop
         val baseBottom = scrollTarget.paddingBottom
-        val root = activity.window.decorView
-        root.setOnApplyWindowInsetsListener { _, insets ->
+        val baseLeft = scrollTarget.paddingLeft
+        val baseRight = scrollTarget.paddingRight
+        var lastImeBottom = 0
+
+        fun applyInsetsValues(insets: WindowInsets) {
             val topInset: Int
-            val bottomInset: Int
+            val navBottom: Int
+            val imeBottom: Int
             val leftInset: Int
             val rightInset: Int
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -105,23 +119,102 @@ object UiThemeHelper {
                 )
                 val ime = insets.getInsets(WindowInsets.Type.ime())
                 topInset = sys.top
-                bottomInset = maxOf(sys.bottom, ime.bottom)
+                navBottom = sys.bottom
+                imeBottom = ime.bottom
                 leftInset = sys.left
                 rightInset = sys.right
             } else {
                 @Suppress("DEPRECATION")
                 topInset = insets.systemWindowInsetTop
                 @Suppress("DEPRECATION")
-                bottomInset = insets.systemWindowInsetBottom
+                navBottom = insets.systemWindowInsetBottom
+                imeBottom = 0
                 @Suppress("DEPRECATION")
                 leftInset = insets.systemWindowInsetLeft
                 @Suppress("DEPRECATION")
                 rightInset = insets.systemWindowInsetRight
             }
-            topBar.setPadding(leftInset, topInset, rightInset, topBar.paddingBottom)
-            scrollTarget.setPadding(leftInset, scrollTarget.paddingTop, rightInset, baseBottom + bottomInset)
-            insets
+
+            topBar.setPadding(leftInset, baseTop + topInset, rightInset, topBar.paddingBottom)
+            // Shrink the container by imeBottom so the ScrollView viewport ends above the keyboard
+            // instead of hiding content behind it, while smoothly clearing the nav bar when closed.
+            container.setPadding(
+                container.paddingLeft,
+                container.paddingTop,
+                container.paddingRight,
+                imeBottom
+            )
+            val scrollNavPadding = maxOf(0, navBottom - imeBottom)
+            scrollTarget.setPadding(
+                baseLeft + leftInset,
+                scrollTarget.paddingTop,
+                baseRight + rightInset,
+                baseBottom + scrollNavPadding
+            )
+
+            if (imeBottom > lastImeBottom && scrollTarget is ScrollView) {
+                scrollTarget.post { scrollFocusedIntoView(activity, scrollTarget) }
+            }
+            lastImeBottom = imeBottom
         }
+
+        container.setOnApplyWindowInsetsListener { _, insets ->
+            applyInsetsValues(insets)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowInsets.CONSUMED
+            } else {
+                @Suppress("DEPRECATION")
+                insets.consumeSystemWindowInsets()
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            container.setWindowInsetsAnimationCallback(
+                object : WindowInsetsAnimation.Callback(DISPATCH_MODE_STOP) {
+                    override fun onProgress(
+                        insets: WindowInsets,
+                        runningAnimations: MutableList<WindowInsetsAnimation>
+                    ): WindowInsets {
+                        applyInsetsValues(insets)
+                        return insets
+                    }
+
+                    override fun onEnd(animation: WindowInsetsAnimation) {
+                        if (lastImeBottom > 0 && scrollTarget is ScrollView) {
+                            scrollTarget.post { scrollFocusedIntoView(activity, scrollTarget) }
+                        }
+                    }
+                }
+            )
+        }
+
+        container.requestApplyInsets()
+    }
+
+    private fun scrollFocusedIntoView(activity: Activity, scrollView: ScrollView) {
+        val focused = activity.currentFocus ?: return
+        var parent: View? = focused
+        var insideScroll = false
+        while (parent != null) {
+            if (parent === scrollView) {
+                insideScroll = true
+                break
+            }
+            parent = parent.parent as? View
+        }
+        if (!insideScroll) return
+
+        val margin = dp(focused.context, 24)
+        val rect = if (focused is TextView && focused.layout != null) {
+            val sel = focused.selectionEnd.coerceAtLeast(0)
+            val line = focused.layout.getLineForOffset(sel)
+            val lineTop = focused.layout.getLineTop(line) + focused.totalPaddingTop - focused.scrollY
+            val lineBottom = focused.layout.getLineBottom(line) + focused.totalPaddingTop - focused.scrollY
+            Rect(0, (lineTop - margin).coerceAtLeast(0), focused.width, lineBottom + margin)
+        } else {
+            Rect(0, 0, focused.width, focused.height + margin)
+        }
+        focused.requestRectangleOnScreen(rect, false)
     }
 
     private fun resolveAttrColor(context: Context, attr: Int, fallback: Int): Int {
